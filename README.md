@@ -1,8 +1,18 @@
 # Ziptrrip Todo Application
 
+[![CI](https://github.com/madicherla-kanthi-kiran/Ziptrrip-Todo-Application/actions/workflows/ci.yml/badge.svg)](https://github.com/madicherla-kanthi-kiran/Ziptrrip-Todo-Application/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Full-stack task management application with a hardened **Node.js 24 + Express + built-in SQLite (`node:sqlite`)** backend and a React 18 multi-page frontend.
 
 ## Architecture
+
+```mermaid
+flowchart LR
+    UI[React 18 frontend] -->|REST /api/todos| API[Express backend]
+    API --> Sec[Security headers + CORS + rate limit + validation]
+    Sec --> Routes[Todo routes: CRUD / search / stats]
+    Routes --> DB[(node:sqlite, WAL)]
+```
 
 - **Backend (`backend/`)**:
   - `server.js`: Exports `createApp()` for isolated testing and launches the HTTP server when invoked directly.
@@ -63,3 +73,18 @@ Build and run the hardened non-root backend container:
 docker build -t ziptrrip-todo-backend .
 docker run --rm -p 5000:5000 --env-file .env.example ziptrrip-todo-backend
 ```
+
+## Repository layout
+
+```text
+backend/    Express API: server.js, routes/, middleware/, db/ (node:sqlite), tests/
+frontend/   React 18 multi-page app (src/, public/)
+docs/       architecture overview and ADRs
+```
+
+## Usage
+
+Start the backend and frontend as above, then open
+`http://localhost:3000` to create, search, filter, prioritise and
+complete todos. The same operations are available over the REST API
+listed above (for example `GET /api/todos?q=report&status=pending`).
